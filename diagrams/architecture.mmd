@@ -1,0 +1,11 @@
+flowchart LR
+  P[Provider] --> LB[Gateway / load balancer]
+  LB --> API[Ingestion API]
+  API -->|one transaction| PG[(PostgreSQL inbox + outbox)]
+  PG --> D[Outbox dispatcher]
+  D --> K[[Kafka: webhook.events]]
+  K -->|group business-processing| C[Business consumer]
+  K -->|group archival| A[Archiver]
+  C -->|marker + effect| PG
+  C -->|permanent failure| DLQ[[Kafka DLQ]]
+  A --> S3[(S3 / MinIO)]

@@ -1,0 +1,26 @@
+groups:
+  - name: webhook
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 2m
+      - alert: IngestionErrors
+        expr: sum(rate(webhook_rejected_total{reason=~"unavailable|error|backlog_full"}[5m])) / clamp_min(sum(rate(webhook_received_total[5m])), 1) > 0.01
+        for: 5m
+      - alert: HighIngestionLatency
+        expr: histogram_quantile(0.99, sum by (le) (rate(webhook_request_duration_seconds_bucket[5m]))) > 0.25
+        for: 10m
+      - alert: OutboxBacklog
+        expr: max(outbox_backlog) > 100000
+        for: 5m
+      - alert: ConsumerLag
+        expr: sum by (group) (kafka_consumer_lag) > 100000
+        for: 10m
+      - alert: DeadLetters
+        expr: increase(dlq_messages_total[10m]) > 0
+      - alert: ArchiveFailing
+        expr: increase(archive_failures_total[5m]) > 0
+        for: 5m
+      - alert: DispatcherStalled
+        expr: time() - worker_last_success_timestamp_seconds{instance="dispatcher:9100"} > 60
+        for: 2m

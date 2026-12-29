@@ -1,0 +1,7 @@
+{
+  acknowledged: 1503,
+  acknowledgedAndStored: 1503,
+  storedTotal: 1508,
+  inboxWithoutOutbox: 0
+}
+exit 0

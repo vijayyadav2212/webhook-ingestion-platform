@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant K as Kafka
+  participant C as Consumer
+  participant DB as PostgreSQL
+  K->>C: message
+  C->>DB: BEGIN, insert processed_events ON CONFLICT DO NOTHING
+  alt new event
+    C->>DB: apply business effect
+  end
+  C->>DB: COMMIT
+  C->>K: commit offset

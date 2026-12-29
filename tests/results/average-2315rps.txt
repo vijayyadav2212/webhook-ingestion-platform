@@ -1,0 +1,40 @@
+time="2026-12-29T06:33:34Z" level=warning msg="Insufficient VUs, reached 400 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=main
+
+
+  █ THRESHOLDS 
+
+    http_req_duration
+    ✗ 'p(99)<250' p(99)=884.32ms
+
+    http_req_failed
+    ✓ 'rate<0.001' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 31802   1058.433699/s
+    checks_succeeded...: 100.00% 31802 out of 31802
+    checks_failed......: 0.00%   0 out of 31802
+
+    ✓ accepted
+
+    HTTP
+    http_req_duration..............: avg=336.01ms med=249.4ms  p(95)=637.18ms p(99)=884.32ms max=2.02s
+      { expected_response:true }...: avg=336.01ms med=249.4ms  p(95)=637.18ms p(99)=884.32ms max=2.02s
+    http_req_failed................: 0.00%  0 out of 31802
+    http_reqs......................: 31802  1058.433699/s
+
+    EXECUTION
+    dropped_iterations.............: 37649  1253.033468/s
+    iteration_duration.............: avg=336.77ms med=250.28ms p(95)=638.22ms p(99)=908ms    max=2.02s
+    iterations.....................: 31802  1058.433699/s
+    vus............................: 322    min=262        max=400
+    vus_max........................: 400    min=269        max=400
+
+    NETWORK
+    data_received..................: 8.8 MB 293 kB/s
+    data_sent......................: 166 MB 5.5 MB/s
+
+
+
+time="2026-12-29T06:34:02Z" level=error msg="thresholds on metrics 'http_req_duration' have been crossed"

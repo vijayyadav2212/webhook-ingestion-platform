@@ -1,0 +1,7 @@
+flowchart TB
+  LB[Load balancer] --> A1[API pods, 3 AZs]
+  A1 --> P1[(PostgreSQL primary)]
+  P1 -->|synchronous| P2[(Standby, other AZ)]
+  W[Dispatcher, consumer, archiver pods] --> P1
+  W --> B[Kafka: 3+ brokers, RF 3, min ISR 2]
+  W --> O[(Object storage)]

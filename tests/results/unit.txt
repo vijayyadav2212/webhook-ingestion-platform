@@ -1,0 +1,17 @@
+✔ HMAC: valid, rotated secret, tampered body, missing (0.99367ms)
+✔ timestamps outside tolerance or malformed are rejected (0.20437ms)
+✔ invalid payloads are rejected (0.306922ms)
+✔ archive key is deterministic and safe (0.119584ms)
+{"level":40,"time":1798526255770,"service":"webhook","key":"t:e","reason":"bad","attempts":1,"msg":"sent to DLQ"}
+✔ retry: transient failure then success, no DLQ (6.575255ms)
+✔ permanent error goes to DLQ after one attempt (1.164423ms)
+✔ database outage is redelivered, not dead-lettered (2.614266ms)
+✔ DLQ publish failure rejects, so the offset is not committed (0.4445ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 161.87959

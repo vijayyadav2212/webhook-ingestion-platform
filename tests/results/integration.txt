@@ -1,0 +1,20 @@
+✔ accept, duplicate, and id reuse with different payload (79.880049ms)
+✔ 50 concurrent duplicates create one inbox and one outbox row (138.169572ms)
+{"level":50,"time":1798526256253,"service":"webhook","err":"injected","tenantId":"t1","correlationId":"7061e106-e5ef-49d9-9cfc-513b9fe69efe","msg":"persist failed"}
+✔ atomicity: outbox failure rolls back inbox and returns 503 (12.774989ms)
+✔ publish failure keeps rows pending with a retry count (11.108959ms)
+✔ dispatcher crash after publish: redelivered, processed once (10.373976ms)
+✔ two concurrent dispatchers never claim the same row (156.420333ms)
+✔ consumer crash after DB commit, before offset commit (10.897929ms)
+{"level":40,"time":1798526256454,"service":"webhook","key":"t1:e6","reason":"data.amount must be a non-negative number","attempts":1,"msg":"sent to DLQ"}
+✔ poison message reaches DLQ and leaves no processed marker (9.278884ms)
+✔ archival is idempotent; object-store outage throws without affecting processing (1091.956657ms)
+✔ health and readiness (13.350457ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1784.285467

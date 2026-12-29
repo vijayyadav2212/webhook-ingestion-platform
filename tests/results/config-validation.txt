@@ -1,0 +1,12 @@
+## docker compose config
+valid
+## kubeconform
+Summary: 17 resources found in 1 file - Valid: 17, Invalid: 0, Errors: 0, Skipped: 0
+## promtool
+Checking prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: prometheus.yml is valid prometheus config file syntax
+
+Checking alerts.yml
+  SUCCESS: 8 rules found
+

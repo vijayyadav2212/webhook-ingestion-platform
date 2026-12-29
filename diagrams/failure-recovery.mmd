@@ -1,0 +1,11 @@
+flowchart TD
+  M[Message] --> V{Valid?}
+  V -- no --> Q[Publish to DLQ]
+  V -- yes --> X[Apply]
+  X -- success --> O[Commit offset]
+  X -- permanent --> Q
+  X -- other error, attempts left --> B[Backoff] --> X
+  X -- infrastructure error, attempts spent --> R[No commit: redeliver]
+  X -- unknown error, attempts spent --> Q
+  Q -- ack --> O
+  Q -- publish fails --> R

@@ -1,0 +1,15 @@
+sequenceDiagram
+  participant P as Provider
+  participant A as API
+  participant DB as PostgreSQL
+  participant D as Dispatcher
+  participant K as Kafka
+  P->>A: POST signed event
+  A->>A: verify timestamp + HMAC, validate
+  A->>DB: BEGIN, insert inbox, insert outbox, COMMIT
+  DB-->>A: committed
+  A-->>P: 202 accepted
+  D->>DB: SELECT FOR UPDATE SKIP LOCKED
+  D->>K: publish (acks=all)
+  K-->>D: acknowledged
+  D->>DB: mark published, COMMIT
