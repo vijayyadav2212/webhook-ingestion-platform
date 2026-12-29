@@ -25,6 +25,7 @@ Machine: Windows host with Docker Desktop 4.103.0, Docker Engine 29.10.2 (`linux
 |---|---|---|
 | Docker image build and Compose startup | **Passed** | `docker compose up -d --build` completed; API, dispatcher, consumer, archiver, PostgreSQL, Kafka, object storage, and observability services were running. PostgreSQL and Kafka reported healthy. |
 | CI object-store image pull and startup | **Passed locally** | Pulled `rustfs/rustfs:latest`, started it with the Compose environment, and received HTTP 200 from `/minio/health/live`. The GitHub Actions runner itself was not triggered. |
+| Compose environment template | **Passed** | Removed stray pasted shell commands from `.env.example`; `docker compose --env-file .env.example config --quiet` succeeds. Smoke testing used `COMPOSE_ENV_FILES=.env.example`, leaving the local `.env` untouched. |
 | API health and readiness | **Passed** | `GET /health` returned `ok`; `GET /ready` returned `ready`. |
 | End-to-end webhook publish and consume | **Passed** | A fresh event returned 202; its outbox row was marked published and one `processed_events` row was present. A repeat delivery returned `duplicate`. |
 | End-to-end object archival | **Passed** | The fresh event's object was found in the S3-compatible store. |
