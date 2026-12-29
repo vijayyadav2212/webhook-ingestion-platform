@@ -10,7 +10,7 @@ import { dispatchBatch } from '../../apps/dispatcher/dispatch';
 import { applyEvent, createHandler } from '../../apps/consumer/process';
 import { createArchiveHandler, createS3, ensureBucket } from '../../apps/archiver/archive';
 
-// Real PostgreSQL and MinIO. The broker is an in-memory array: Kafka itself is NOT exercised.
+// Real PostgreSQL and S3-compatible storage. The broker is in-memory: Kafka itself is NOT exercised.
 const pool = createPool();
 const app = buildServer(pool, { t1: ['s1'] });
 const s3 = createS3();

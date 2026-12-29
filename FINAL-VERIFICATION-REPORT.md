@@ -24,11 +24,16 @@ Machine: Windows host with Docker Desktop 4.103.0, Docker Engine 29.10.2 (`linux
 | Step | Status | Evidence |
 |---|---|---|
 | Docker image build and Compose startup | **Passed** | `docker compose up -d --build` completed; API, dispatcher, consumer, archiver, PostgreSQL, Kafka, object storage, and observability services were running. PostgreSQL and Kafka reported healthy. |
+| CI object-store image pull and startup | **Passed locally** | Pulled `rustfs/rustfs:latest`, started it with the Compose environment, and received HTTP 200 from `/minio/health/live`. The GitHub Actions runner itself was not triggered. |
 | API health and readiness | **Passed** | `GET /health` returned `ok`; `GET /ready` returned `ready`. |
 | End-to-end webhook publish and consume | **Passed** | A fresh event returned 202; its outbox row was marked published and one `processed_events` row was present. A repeat delivery returned `duplicate`. |
 | End-to-end object archival | **Passed** | The fresh event's object was found in the S3-compatible store. |
+| Unit tests | **8/8 passed** | TypeScript compiled; all unit tests passed. |
+| Integration tests with PostgreSQL and RustFS | **10/10 passed** | Used disposable PostgreSQL and RustFS containers. The broker in these tests is in-memory, not Kafka. |
+| `bash scripts/smoke.sh` | **Passed** | Updated smoke test used a unique event ID, confirmed publish/consume and archive, and returned `SMOKE TEST PASSED`. |
 | Kafka lag, group rebalancing, failover, and sustained throughput | **Not tested** | The one-event check confirms publishing and consumption only; it does not exercise or measure these behaviors. Consumer offsets were not directly inspected. |
-| `bash scripts/smoke.sh` | **Partial; see note** | The first run verified the published and processed database rows, then exited nonzero at its archive assertion. The archive object was found on a subsequent check, and a separate fresh-event run passed the archive assertion. Treat the script's initial archive check as timing-sensitive; this does not change the targeted end-to-end result above. |
+
+An earlier smoke-script attempt used a fixed event ID and a 15-second archive wait, and exited at the archive assertion. The script now uses a unique event ID and polls for the archive object for up to 60 seconds; the updated script passed.
 
 ## Load tests (ingestion API only; k6, API and PostgreSQL shared 1 vCPU)
 
@@ -44,6 +49,6 @@ Burst mode was not executed. These runs say nothing about dispatcher or consumer
 
 ## Submission readiness
 
-The design document and code are ready for review. Docker image build and Compose startup passed on the Windows/Docker Desktop machine listed above. A targeted end-to-end check confirmed one webhook was published to Kafka, consumed and recorded in PostgreSQL, and archived; duplicate delivery was also confirmed. The first run of `scripts/smoke.sh` exited nonzero at its archive assertion, although that object was present on a later check and a fresh-event archival check passed.
+The design document and code are ready for review. Docker image build and Compose startup passed on the Windows/Docker Desktop machine listed above. The updated `scripts/smoke.sh` passed with a unique event, confirming publication, consumer processing, object archival, and duplicate handling. The CI workflow now uses RustFS, matching the Compose service; its image was pulled and tested locally, but the GitHub Actions run itself was not triggered.
 
 This is a local functional check, not a production-capacity claim. Kafka lag, consumer-group rebalancing, failover, and sustained dispatcher/consumer throughput remain unverified. The system has not been shown to handle 1 TB/day.

@@ -133,9 +133,9 @@ AWS_ACCESS_KEY_ID=minioadmin AWS_SECRET_ACCESS_KEY=minioadmin \
   S3_ENDPOINT=http://localhost:9000 npm run test:integration
 ```
 
-On 29 December 2026, Docker Compose startup and a targeted end-to-end check passed on a Windows host with Docker Desktop. A fresh event was accepted, published, consumed and recorded in PostgreSQL, then found in object storage; a repeat returned `duplicate`. The check confirms a sample publish/consume path only: Kafka lag, consumer-group rebalancing, offsets, failover, and sustained throughput were not tested.
+On 29 December 2026, Docker Compose startup and the end-to-end smoke test passed on a Windows host with Docker Desktop. A fresh event was accepted, published, consumed and recorded in PostgreSQL, then found in object storage; a repeat returned `duplicate`. The smoke script uses a unique event ID and waits up to 60 seconds for archival. The check confirms a sample publish/consume path only: Kafka lag, consumer-group rebalancing, offsets, failover, and sustained throughput were not tested.
 
-The full smoke script is `bash scripts/smoke.sh` and requires Bash and Docker Compose. Its first run exited nonzero at the archive assertion, although the object was present on a subsequent check and a separate fresh-event archival check passed. See the [verification report](FINAL-VERIFICATION-REPORT.md) for details and [test results](tests/results/) for recorded test output. Load-test results are not a guarantee of production capacity.
+The CI workflow now starts the same RustFS image used by Docker Compose. Unit tests passed 8/8 and integration tests passed 10/10 against disposable PostgreSQL and RustFS; the integration broker is in-memory, not Kafka. See the [verification report](FINAL-VERIFICATION-REPORT.md) and [test results](tests/results/). Load-test results are not a guarantee of production capacity.
 
 ## Load testing
 

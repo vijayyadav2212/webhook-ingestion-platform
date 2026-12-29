@@ -371,7 +371,7 @@ Main drivers, in likely order: database storage and IOPS (WAL), Kafka disk and c
 
 ## 24. Future improvements
 
-1. Make the smoke test's archive assertion robust; add real-broker tests for offsets, lag, rebalancing, and failure recovery to CI.
+1. Add real-broker tests for offsets, lag, rebalancing, and failure recovery to CI.
 2. Load test each tier on production-like hardware, including dispatcher and consumers.
 3. Shard by tenant and add a connection pooler.
 4. Batch and compress the archive.
