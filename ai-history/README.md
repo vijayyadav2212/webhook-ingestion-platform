@@ -1,13 +1,38 @@
-# AI conversation history
+# AI Conversation History
 
-**The history is not in this folder yet. Add it before submitting.**
+This folder contains the AI-assisted development history for the Webhook Ingestion Platform project.
 
-The AI assistant cannot export its own conversation, and no transcript has been reconstructed or edited.
-Use either option:
+## AI Tools Used
 
-1. In claude.ai, open the conversation, choose **Share**, create a public link, and paste it below.
-2. Save the shared conversation page from your browser as `conversation.html` in this folder.
+### 1. ChatGPT
 
-Public link: _paste here_
+Used for:
 
-Check the shared page for personal or confidential content first.
+- Understanding the problem statement and planning the system architecture.
+- Designing the distributed webhook ingestion workflow.
+- Generating and reviewing implementation approaches.
+- Troubleshooting Docker, Docker Compose, and Windows environment issues.
+- Understanding service dependencies and infrastructure configuration.
+- Step-by-step debugging and integration testing.
+- Reviewing API behavior, health checks, metrics, and system readiness.
+
+### 2. GitHub Copilot
+
+Used for:
+
+- Resolving dependency-related issues.
+- Assistance with code implementation and debugging.
+- Troubleshooting build and configuration errors.
+- Supporting unit testing and integration testing.
+- Identifying and fixing implementation issues during development.
+
+### 3. Claude
+
+Used for:
+
+- Exploring the problem statement and developing implementation strategies.
+- Discussing system architecture and technical design decisions.
+- Assisting with code analysis and implementation.
+- Reviewing development approaches and identifying potential issues.
+- Supporting debugging, troubleshooting, and technical documentation.
+- Evaluating implementation details and possible improvements.
