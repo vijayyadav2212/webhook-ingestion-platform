@@ -1,6 +1,8 @@
 # Final verification report (29 December 2026)
 
-Environment: Linux sandbox, 1 vCPU, about 3 GB RAM, Node 22, PostgreSQL 16, MinIO. No Docker daemon, no Kafka broker.
+## Baseline verification
+
+Environment: Linux sandbox, 1 vCPU, about 3 GB RAM, Node 22, PostgreSQL 16, MinIO. This baseline had no Docker daemon or Kafka broker.
 
 | Step | Status | Evidence |
 |---|---|---|
@@ -12,11 +14,21 @@ Environment: Linux sandbox, 1 vCPU, about 3 GB RAM, Node 22, PostgreSQL 16, MinI
 | SIGKILL durability | Passed: 1,503 acknowledged, 1,503 found, no inbox row without outbox | `tests/results/durability.txt` |
 | PostgreSQL stop/start under load | Passed: 1,783 accepted = 1,783 stored; 718 returned 503; ready afterwards | `tests/results/db-outage.txt` |
 | Compose, Kubernetes, Prometheus files | Static validation passed | `tests/results/config-validation.txt` |
-| Docker image build and Compose startup | **Not executed** | |
-| Real Kafka: publish, consume, offsets, lag, rebalance | **Not executed** | |
-| Full end-to-end (`scripts/smoke.sh`) | **Not executed** | |
 | Kubernetes deployment, GitHub Actions | **Not executed** | |
 | Grafana dashboard, OpenTelemetry export | **Not executed** | |
+
+## Local Compose verification (29 December 2026)
+
+Machine: Windows host with Docker Desktop 4.103.0, Docker Engine 29.10.2 (`linux/amd64`), and Docker Compose v5.8.1.
+
+| Step | Status | Evidence |
+|---|---|---|
+| Docker image build and Compose startup | **Passed** | `docker compose up -d --build` completed; API, dispatcher, consumer, archiver, PostgreSQL, Kafka, object storage, and observability services were running. PostgreSQL and Kafka reported healthy. |
+| API health and readiness | **Passed** | `GET /health` returned `ok`; `GET /ready` returned `ready`. |
+| End-to-end webhook publish and consume | **Passed** | A fresh event returned 202; its outbox row was marked published and one `processed_events` row was present. A repeat delivery returned `duplicate`. |
+| End-to-end object archival | **Passed** | The fresh event's object was found in the S3-compatible store. |
+| Kafka lag, group rebalancing, failover, and sustained throughput | **Not tested** | The one-event check confirms publishing and consumption only; it does not exercise or measure these behaviors. Consumer offsets were not directly inspected. |
+| `bash scripts/smoke.sh` | **Partial; see note** | The first run verified the published and processed database rows, then exited nonzero at its archive assertion. The archive object was found on a subsequent check, and a separate fresh-event run passed the archive assertion. Treat the script's initial archive check as timing-sensitive; this does not change the targeted end-to-end result above. |
 
 ## Load tests (ingestion API only; k6, API and PostgreSQL shared 1 vCPU)
 
@@ -32,4 +44,6 @@ Burst mode was not executed. These runs say nothing about dispatcher or consumer
 
 ## Submission readiness
 
-The design document is ready for review. The code is reviewable, but **run `bash scripts/smoke.sh` on a machine with Docker before claiming it works end to end**, and add the AI history link.
+The design document and code are ready for review. Docker image build and Compose startup passed on the Windows/Docker Desktop machine listed above. A targeted end-to-end check confirmed one webhook was published to Kafka, consumed and recorded in PostgreSQL, and archived; duplicate delivery was also confirmed. The first run of `scripts/smoke.sh` exited nonzero at its archive assertion, although that object was present on a later check and a fresh-event archival check passed.
+
+This is a local functional check, not a production-capacity claim. Kafka lag, consumer-group rebalancing, failover, and sustained dispatcher/consumer throughput remain unverified. The system has not been shown to handle 1 TB/day.

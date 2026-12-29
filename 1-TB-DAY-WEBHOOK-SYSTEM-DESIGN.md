@@ -4,7 +4,7 @@
 
 The platform receives signed webhooks, stores each one durably in PostgreSQL before answering `202 Accepted`, and processes it asynchronously through Kafka. Delivery is **at-least-once**. Business effects held in PostgreSQL are applied **effectively once** through unique constraints. Universal exactly-once delivery is not claimed.
 
-The repository is a reference implementation. **It has not been shown to handle 1 TB/day.** On a single shared vCPU the ingestion API reached about 1,058 requests/s when offered 2,315, with p99 latency of 884 ms. Kafka was not available in the build environment.
+The repository is a reference implementation. **It has not been shown to handle 1 TB/day.** On a single shared vCPU the ingestion API reached about 1,058 requests/s when offered 2,315, with p99 latency of 884 ms. A local Docker Compose check on a Windows host (29 December 2026) confirmed one event published through Kafka, consumed and recorded in PostgreSQL, and archived. It did not measure Kafka lag, group rebalancing, failover, or sustained throughput.
 
 ## 2. Problem statement
 
@@ -361,7 +361,8 @@ Main drivers, in likely order: database storage and IOPS (WAL), Kafka disk and c
 
 ## 23. Known limitations
 
-- Kafka adapter, Compose stack and Kubernetes pods have not been run.
+- Docker Compose startup and one end-to-end event through Kafka, PostgreSQL, and object storage were exercised on a Windows host on 29 December 2026. Kafka lag, group rebalancing, offsets, failover, and sustained throughput were not tested.
+- Kubernetes pods have not been run.
 - No sharding, PgBouncer, DLQ replay tool, archive batching or retry topics.
 - The dispatcher holds a database transaction open while publishing.
 - Rate limiting is per process.
@@ -370,7 +371,7 @@ Main drivers, in likely order: database storage and IOPS (WAL), Kafka disk and c
 
 ## 24. Future improvements
 
-1. Run the Compose smoke test and add Kafka integration tests to CI.
+1. Make the smoke test's archive assertion robust; add real-broker tests for offsets, lag, rebalancing, and failure recovery to CI.
 2. Load test each tier on production-like hardware, including dispatcher and consumers.
 3. Shard by tenant and add a connection pooler.
 4. Batch and compress the archive.
@@ -382,6 +383,8 @@ Main drivers, in likely order: database storage and IOPS (WAL), Kafka disk and c
 |---|---|---|---|
 | Unit | HMAC, timestamps, payloads, retries, DLQ | All pass | Run |
 | Integration | Atomicity, duplicates, concurrency, redelivery, archival | No duplicate effect | Run (in-memory broker) |
+| End-to-end | One webhook published, consumed, persisted, and archived through the Compose stack | Event reaches processing and archive | Passed (29 Dec 2026; targeted local check; see verification report for smoke-script caveat) |
+| Kafka operations | Consumer offsets, lag, group rebalancing, broker failover | Observable progress and recovery | Not run |
 | Load | 100 and 500 RPS | p99 < 250 ms, no errors | Run |
 | Stress | 2,315 RPS offered | Find saturation | Run |
 | Spike | 10× ramp (`MODE=burst`) | No acknowledged loss | Script only |

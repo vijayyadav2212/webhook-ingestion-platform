@@ -133,7 +133,9 @@ AWS_ACCESS_KEY_ID=minioadmin AWS_SECRET_ACCESS_KEY=minioadmin \
   S3_ENDPOINT=http://localhost:9000 npm run test:integration
 ```
 
-The full smoke test is `bash scripts/smoke.sh` and requires Bash and Docker Compose. See [test results](tests/results/) and the [verification report](FINAL-VERIFICATION-REPORT.md) for what has and has not been exercised. In particular, load-test results are not a guarantee of production capacity.
+On 29 December 2026, Docker Compose startup and a targeted end-to-end check passed on a Windows host with Docker Desktop. A fresh event was accepted, published, consumed and recorded in PostgreSQL, then found in object storage; a repeat returned `duplicate`. The check confirms a sample publish/consume path only: Kafka lag, consumer-group rebalancing, offsets, failover, and sustained throughput were not tested.
+
+The full smoke script is `bash scripts/smoke.sh` and requires Bash and Docker Compose. Its first run exited nonzero at the archive assertion, although the object was present on a subsequent check and a separate fresh-event archival check passed. See the [verification report](FINAL-VERIFICATION-REPORT.md) for details and [test results](tests/results/) for recorded test output. Load-test results are not a guarantee of production capacity.
 
 ## Load testing
 
@@ -159,8 +161,3 @@ Supported modes include `normal`, `burst`, `duplicate`, `large`, `sustained`, an
 
 Further reading: [system design](1-TB-DAY-WEBHOOK-SYSTEM-DESIGN.md), [security notes](docs/security.md), and [AI history](ai-history/README.md).
 
-## GitHub repository About
-
-**Description:** A TypeScript webhook ingestion reference platform using Fastify, PostgreSQL, Kafka, and S3-compatible storage, with idempotency, retries, and Docker Compose.
-
-**Suggested topics:** `typescript`, `webhooks`, `fastify`, `postgresql`, `kafka`, `docker-compose`, `event-driven-architecture`, `idempotency`, `minio`
